@@ -1,37 +1,39 @@
-import { useQuery } from "@tanstack/react-query";
-import API from "../api/api";
+import { useEffect, useState } from "react";
+import api from "../api/api";
 import CourseCard from "../components/CourseCard";
-import CourseForm from "../components/CourseForm";
-
-const fetchCourses = async () => {
-  const res = await API.get("/courses");
-  return res.data;
-};
+import { Link } from "react-router-dom";
 
 const Dashboard = () => {
+  const [courses, setCourses] = useState([]);
+  const [loading, setLoading] = useState(true);
 
-  const { data, isLoading } = useQuery({
-    queryKey: ["courses"],
-    queryFn: fetchCourses,
-  });
+  const fetchCourses = async () => {
+    try {
+      const res = await api.get("/courses");
+      setCourses(res.data);
+    } catch {
+      alert("Failed to fetch courses");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-  if (isLoading) return <h1>Loading...</h1>;
+  useEffect(() => {
+    fetchCourses();
+  }, []);
+
+  if (loading) return <p>Loading...</p>;
 
   return (
-    <div className="p-6">
-
-      <h1 className="text-3xl font-bold mb-6">
-        Course Dashboard
-      </h1>
-
-      <CourseForm />
-
-      <div className="grid md:grid-cols-3 gap-4 mt-6">
-
-        {data.map((course) => (
-          <CourseCard key={course.id} course={course} />
+    <div className="dashboard-container">
+      <h2>Courses Dashboard</h2>
+      <Link to="/create">
+        <button>Create New Course</button>
+      </Link>
+      <div className="courses-list">
+        {courses.map((course) => (
+          <CourseCard key={course.id} course={course} refresh={fetchCourses} />
         ))}
-
       </div>
     </div>
   );

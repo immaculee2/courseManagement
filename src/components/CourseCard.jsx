@@ -1,34 +1,25 @@
-import API from "../api/api";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "react-router-dom";
+import api from "../api/api";
 
-const CourseCard = ({ course }) => {
-
-  const queryClient = useQueryClient();
-
-  const deleteMutation = useMutation({
-    mutationFn: () =>
-      API.delete(`/courses/${course.id}`),
-
-    onSuccess: () => {
-      queryClient.invalidateQueries(["courses"]);
-    },
-  });
+const CourseCard = ({ course, refresh }) => {
+  const handleDelete = async () => {
+    if (window.confirm("Are you sure you want to delete this course?")) {
+      await api.delete(`/courses/${course.id}`);
+      refresh();
+    }
+  };
 
   return (
-    <div className="bg-white p-4 shadow rounded">
-
-      <h2 className="text-xl font-bold">
-        {course.title}
-      </h2>
-
+    <div className="course-card">
+      <h3>{course.name}</h3>
       <p>{course.description}</p>
-
-      <button
-        onClick={() => deleteMutation.mutate()}
-        className="bg-red-500 text-white px-3 py-1 mt-3"
-      >
-        Delete
-      </button>
+      <Link to={`/course/${course.id}`}>
+        <button>View</button>
+      </Link>
+      <Link to={`/update/${course.id}`}>
+        <button>Edit</button>
+      </Link>
+      <button onClick={handleDelete}>Delete</button>
     </div>
   );
 };
