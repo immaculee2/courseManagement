@@ -1,7 +1,9 @@
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://student-management-system-backend.up.railway.app/api", // real backend URL base for API endpoints
+  baseURL:
+    import.meta.env.VITE_API_BASE_URL ||
+    "https://student-management-system-backend.up.railway.app/api",
 });
 
 api.interceptors.request.use((config) => {
